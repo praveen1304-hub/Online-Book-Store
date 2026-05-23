@@ -1,0 +1,39 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <span class="eyebrow">Checkout</span>
+        <h1>Confirm your order</h1>
+        <p>Enter your details and place your book order quickly and securely.</p>
+    </div>
+</section>
+
+<div class="checkout-grid">
+    <div class="order-summary panel-card">
+        <h2>Order summary</h2>
+    {% for item in cart_items %}
+        <p><strong>{{ item.quantity }} ×</strong> {{ item.book.title }} — ${{ item.subtotal }}</p>
+    {% endfor %}
+    <p><strong>Total:</strong> ${{ cart_total }}</p>
+    </div>
+
+    <div class="form-card auth-panel panel-card">
+        <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="input-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <p class="form-note" style="color:#dc2626;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="button-primary" type="submit">Place order</button>
+            <a class="button-secondary" href="{% url 'store:cart' %}">Back to cart</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

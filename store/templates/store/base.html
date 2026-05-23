@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online Book Store</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="page-shell header-inner">
+            <div>
+                <a class="brand" href="{% url 'store:book_list' %}">NovelCorner</a>
+                <p class="brand-tagline">A modern online bookstore</p>
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <nav class="nav-links">
+                <a href="{% url 'store:book_list' %}">Catalog</a>
+                <a href="{% url 'store:cart' %}">Cart{% if cart_item_count %} <span class="cart-badge">{{ cart_item_count }}</span>{% endif %}</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'store:order_list' %}">Orders</a>
+                    {% if user.is_staff %}
+                        <a class="button-secondary" href="{% url 'store:admin_dashboard' %}">Admin</a>
+                    {% endif %}
+                    <span class="nav-user">Hello, {{ user.username }}</span>
+                    <a class="button-secondary" href="{% url 'store:logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'store:login' %}">Login</a>
+                    <a class="button-primary" href="{% url 'store:register' %}">Sign Up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        {% if messages %}
+            <div class="status-message">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+        <p class="footer-note">Your Next Favorite Read, Just Around the Corner</p>
+    </main>
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        const resetScrollPosition = () => {
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        };
+
+        window.addEventListener('load', () => {
+            resetScrollPosition();
+            setTimeout(resetScrollPosition, 50);
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                resetScrollPosition();
+            }
+        });
+
+        const menuToggle = document.querySelector('.mobile-menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        menuToggle?.addEventListener('click', () => {
+            const expanded = navLinks.classList.toggle('mobile-open');
+            menuToggle.setAttribute('aria-expanded', expanded);
+        });
+    </script>
+</body>
+</html>

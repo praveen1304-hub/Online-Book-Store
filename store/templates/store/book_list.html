@@ -1,0 +1,362 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+{% if show_homepage_panels %}
+<section class="hero-section">
+    <div class="hero-copy">
+        <span class="eyebrow">NovelCorner</span>
+        <h1>Start your next reading journey today.</h1>
+        <p>Shop the ultimate online marketplace for trending novels, business guides, and biographies. Browse, click, and build your perfect shelf.</p>
+        <form class="hero-search" method="get" action="{% url 'store:book_list' %}">
+            <input class="search-input" type="text" name="q" placeholder="Search books, authors, categories..." value="{{ request.GET.q|default:'' }}" />
+            <button class="button-primary" type="submit">Search</button>
+        </form>
+        <div class="hero-links">
+            <a class="button-primary" href="{% url 'store:book_list' %}">Explore books</a>
+            <a class="button-secondary" href="{% url 'store:register' %}">Join NovelCorner</a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-card-visual">
+            <span class="hero-card-label">Featured collection</span>
+            <h2>Top trending stories</h2>
+            <p>Explore bestselling novels, business guides, and inspiring new arrivals.</p>
+            <div class="hero-book-grid">
+                <div class="hero-cover">Bestseller</div>
+                <div class="hero-cover">New arrival</div>
+                <div class="hero-cover">Audio ready</div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="newsletter-section">
+    <div class="section-header">
+        <h2>Never miss a release</h2>
+        <p>Subscribe to our newsletter for new arrivals, special savings, and audiobook drops.</p>
+    </div>
+    <form class="newsletter-form" method="post" action="{% url 'store:newsletter_subscribe' %}">
+        {% csrf_token %}
+        {{ newsletter_form.email }}
+        <button class="button-primary" type="submit">Subscribe</button>
+    </form>
+</section>
+{% else %}
+<section class="page-title-panel">
+    <div class="hero-card">
+        {% if selected_category_obj %}
+            <span class="eyebrow">{{ selected_category_obj.name }}</span>
+        {% else %}
+            <span class="eyebrow">Search</span>
+        {% endif %}
+        <h1>{{ page_heading }}</h1>
+        <p>{{ page_description }}</p>
+        {% if selected_category_obj %}
+            <a class="button-primary" href="{% url 'store:book_list' %}">Back to all books</a>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if featured_books %}
+<section class="banner-section">
+    <div class="section-header">
+        <h2>Featured stories</h2>
+        <p>Handpicked books with striking covers and compelling stories.</p>
+    </div>
+    <div class="banner-grid">
+        {% for book in featured_books %}
+            <article class="banner-card">
+                <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                <div class="banner-copy">
+                    <span class="book-tag">{{ book.category.name }}</span>
+                    <h3>{{ book.title }}</h3>
+                    <p>{{ book.description|truncatechars:110 }}</p>
+                    {% if user.is_authenticated %}
+                        <a class="button-primary" href="{{ book.get_absolute_url }}">View book</a>
+                    {% else %}
+                        <a class="button-primary" href="{% url 'store:login' %}?next={{ request.get_full_path }}">View book</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if bestseller_books %}
+<section class="featured-sections">
+    <div class="section-header section-header-action">
+        <div>
+            <h2>Best sellers</h2>
+            <p>Top-selling books chosen by readers across our store.</p>
+        </div>
+        <a class="button-secondary" href="{% url 'store:book_bestsellers' %}">View all</a>
+    </div>
+    <div class="featured-section-grid">
+        {% for book in bestseller_books %}
+            <article class="featured-collection-card">
+                {% if user.is_authenticated %}
+                    <a class="featured-book-link" href="{{ book.get_absolute_url }}">
+                {% else %}
+                    <a class="featured-book-link" href="{% url 'store:login' %}?next={{ request.get_full_path }}">
+                {% endif %}
+                    <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                    <span>{{ book.title|truncatechars:24 }}</span>
+                </a>
+                <p class="featured-meta">By {{ book.author }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if new_arrival_books %}
+<section class="featured-sections">
+    <div class="section-header">
+        <h2>New arrivals</h2>
+        <p>Fresh titles added to the store for curious readers.</p>
+    </div>
+    <div class="featured-section-grid">
+        {% for book in new_arrival_books %}
+            <article class="featured-collection-card">
+                    {% if user.is_authenticated %}
+                        <a class="featured-book-link" href="{{ book.get_absolute_url }}">
+                    {% else %}
+                        <a class="featured-book-link" href="{% url 'store:login' %}?next={{ request.get_full_path }}">
+                    {% endif %}
+                    <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                    <span>{{ book.title|truncatechars:24 }}</span>
+                </a>
+                <p class="featured-meta">{{ book.category.name }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if audio_books %}
+<section class="featured-sections">
+    <div class="section-header">
+        <h2>Audio versions</h2>
+        <p>Enjoy select books in audio-friendly editions.</p>
+    </div>
+    <div class="featured-section-grid">
+        {% for book in audio_books %}
+            <article class="featured-collection-card">
+                    {% if user.is_authenticated %}
+                        <a class="featured-book-link" href="{{ book.get_absolute_url }}">
+                    {% else %}
+                        <a class="featured-book-link" href="{% url 'store:login' %}?next={{ request.get_full_path }}">
+                    {% endif %}
+                    <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                    <span>{{ book.title|truncatechars:24 }}</span>
+                </a>
+                <p class="featured-meta">{{ book.author }} • Audio available</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if featured_sections %}
+<section class="featured-sections">
+    <div class="section-header">
+        <h2>Featured collections</h2>
+        <p>Curated sections from the admin panel, each with handpicked books.</p>
+    </div>
+    <div class="featured-section-grid">
+        {% for section in featured_sections %}
+            <article class="featured-collection-card">
+                <div class="featured-card-top">
+                    <h3>{{ section.title }}</h3>
+                    <p>{{ section.description|default:'Browse this selection of recommended books.' }}</p>
+                </div>
+                <div class="featured-books-grid">
+                    {% for book in section.visible_books|slice:":4" %}
+                        {% if user.is_authenticated %}
+                            <a class="featured-book-link" href="{{ book.get_absolute_url }}">
+                        {% else %}
+                            <a class="featured-book-link" href="{% url 'store:login' %}?next={{ request.get_full_path }}">
+                        {% endif %}
+                            <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                            <span>{{ book.title|truncatechars:20 }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="featured-collection-footer">
+                    {% if section.visible_books.first %}
+                        {% if user.is_authenticated %}
+                            <a class="button-secondary" href="{{ section.visible_books.first.get_absolute_url }}">View collection</a>
+                        {% else %}
+                            <a class="button-secondary" href="{% url 'store:login' %}?next={{ request.get_full_path }}">View collection</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if show_homepage_panels %}
+<section class="ai-summary-section">
+    <div class="section-header">
+        <h2>AI-powered book picks</h2>
+        <p>Each title comes with an intelligent summary crafted to help you choose the perfect read.</p>
+    </div>
+    <div class="ai-summary-card">
+        <div>
+            <h3>Why readers love Bookchimp</h3>
+            <p>Our curated homepage blends handpicked categories, strong cover art, and AI-powered reading cues to make your browsing easy and inspiring.</p>
+        </div>
+        <div>
+            <p>Smart filters. Beautiful cards. Quick navigation. Every book is shown with a clean preview to help you decide faster.</p>
+        </div>
+    </div>
+</section>
+
+<section class="category-preview-section">
+    <div class="section-header">
+        <h2>Top categories</h2>
+        <p>Explore the most popular genres with up to 5 curated books in each category.</p>
+    </div>
+    <div class="category-preview-grid">
+        {% for section in homepage_categories %}
+            <article class="category-preview-card">
+                <div class="preview-card-head">
+                    <div class="preview-image-wrap">
+                        <img src="{{ section.image }}" alt="{{ section.category.name }}" onerror="this.onerror=null;this.src='https://picsum.photos/seed/default/480/220';" />
+                    </div>
+                    <div>
+                        <h3>{{ section.category.name }}</h3>
+                        <p>{{ section.books.count }} books available</p>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <a class="button-secondary" href="{% url 'store:book_category' section.category.slug %}">View all</a>
+                    {% else %}
+                        <a class="button-secondary" href="{% url 'store:login' %}?next={{ request.get_full_path }}">View all</a>
+                    {% endif %}
+                </div>
+                <div class="preview-book-grid">
+                    {% for book in section.books %}
+                        {% if user.is_authenticated %}
+                            <a class="preview-book" href="{{ book.get_absolute_url }}">
+                        {% else %}
+                            <a class="preview-book" href="{% url 'store:login' %}?next={{ request.get_full_path }}">
+                        {% endif %}
+                            <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                            <span>{{ book.title|truncatechars:22 }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if categories %}
+<section class="category-section">
+    <div class="section-header">
+        <h2>Shop by category</h2>
+        <p>Filter the catalog and discover the genres you love.</p>
+    </div>
+    <div class="category-grid">
+        <a class="category-pill {% if not selected_category %}active{% endif %}" href="{% url 'store:book_list' %}">All</a>
+        {% for category in categories %}
+            <a class="category-pill {% if selected_category == category.slug %}active{% endif %}" href="{% url 'store:book_category' category.slug %}">{{ category.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="books-section">
+    <div class="section-header">
+        <h2>Featured books</h2>
+        <p>Shop the latest additions and popular titles in our bookstore.</p>
+    </div>
+    {% if books %}
+        <div class="book-grid">
+            {% for book in books %}
+                <article class="book-card">
+                    <img class="book-cover" src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+                    <div class="book-card-top">
+                        <span class="book-tag">{{ book.category.name }}</span>
+                        <h3>{{ book.title }}</h3>
+                        <p class="book-author">{{ book.author }}</p>
+                    </div>
+                    <p class="book-summary">{{ book.description|truncatechars:140 }}</p>
+                    {% if book.ai_summary %}
+                        <p class="book-ai-note">AI summary: {{ book.ai_summary|truncatechars:90 }}</p>
+                    {% else %}
+                        <p class="book-ai-note">Summary preview: {{ book.description|truncatechars:90 }}</p>
+                    {% endif %}
+                    <div class="book-card-foot">
+                        <p class="book-price">${{ book.price }}</p>
+                        <div class="card-actions">
+                            {% if user.is_authenticated %}
+                                <a class="button-secondary" href="{{ book.get_absolute_url }}">View</a>
+                                {% if book.available %}
+                                    <a class="button-primary" href="{% url 'store:cart_add' book.pk %}">Add to cart</a>
+                                {% endif %}
+                            {% else %}
+                                <a class="button-secondary" href="{% url 'store:login' %}?next={{ request.get_full_path }}">View</a>
+                                {% if book.available %}
+                                    <a class="button-primary" href="{% url 'store:login' %}?next={{ request.get_full_path }}">Add to cart</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if book.audio_available %}
+                        <p class="audio-label">Audio version available</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="status-message">No books matched your search. Try another keyword or browse all titles.</div>
+    {% endif %}
+</section>
+
+<section class="testimonial-section">
+    <div class="section-header">
+        <h2>What readers say</h2>
+        <p>Real readers love the selection and ease of buying through Bookchimp.</p>
+    </div>
+    <div class="testimonial-grid">
+        <article class="testimonial-card">
+            <p>“The easiest reading discovery experience I’ve used. Fast checkout and beautiful book covers.”</p>
+            <strong>— Sarah M.</strong>
+        </article>
+        <article class="testimonial-card">
+            <p>“I found my next favorite book in minutes. The recommendations felt curated just for me.”</p>
+            <strong>— David R.</strong>
+        </article>
+        <article class="testimonial-card">
+            <p>“A clean design and smooth shopping journey. The cart and checkout flow are excellent.”</p>
+            <strong>— Nina L.</strong>
+        </article>
+    </div>
+</section>
+
+{% if show_homepage_panels %}
+<section class="contact-section contact-bottom-section">
+    <div class="section-header">
+        <h2>Contact & support</h2>
+        <p>Need help with your order, account, or book recommendations? Our team is here to help.</p>
+    </div>
+    <div class="contact-card contact-card-emphasis">
+        <div>
+            <h3>Bookchimp support</h3>
+            <p>Reach out for fast support, delivery questions, or personalized reading picks.</p>
+            <ul>
+                <li>Email: <a href="mailto:support@bookchimp.com">support@bookchimp.com</a></li>
+                <li>Phone: +1 (800) 123-4567</li>
+            </ul>
+        </div>
+        <a class="button-primary button-hero" href="mailto:support@bookchimp.com">Contact support</a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

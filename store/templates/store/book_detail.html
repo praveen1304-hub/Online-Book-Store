@@ -1,0 +1,65 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<article class="detail-panel detail-grid book-detail-card">
+    <div class="book-detail-image">
+        <img src="{{ book.cover_image }}" alt="{{ book.title }} cover" />
+    </div>
+    <div class="book-detail-copy">
+        <span class="eyebrow">{{ book.category.name }}</span>
+        <h1>{{ book.title }}</h1>
+        <p class="book-author">By {{ book.author }}</p>
+        <div class="book-overview">
+            <div class="information-list">
+                <li><strong>Price:</strong> ${{ book.price }}</li>
+                <li><strong>Stock:</strong> {{ book.stock }}</li>
+                <li><strong>Status:</strong> {% if book.available %}In stock{% else %}Unavailable{% endif %}</li>
+                <li><strong>Published:</strong> {{ book.created_at|date:'F Y' }}</li>
+            </div>
+        </div>
+        <div class="detail-info">
+            <p>{{ book.description|linebreaks }}</p>
+        </div>
+
+        <section class="ai-book-summary-card">
+            <h2>AI Book Summary</h2>
+            <p>{{ ai_summary }}</p>
+            {% if user.is_staff %}
+                <form method="post" action="{% url 'store:generate_book_summary' book.slug %}">
+                    {% csrf_token %}
+                    <button type="submit" class="button-secondary" style="margin-top: 14px;">
+                        {% if book.ai_summary %}
+                            Regenerate Gemini summary
+                        {% else %}
+                            Generate Gemini summary with Gemini
+                        {% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </section>
+
+        {% if book.audio_available %}
+        <section class="audio-section">
+            <h2>Audio edition available</h2>
+            <p>Listen to this title on the go with our audio-enabled edition.</p>
+            {% if book.audio_preview_url %}
+                <a class="button-secondary" href="{{ book.audio_preview_url }}" target="_blank">Listen sample</a>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <div class="cart-actions book-actions">
+            {% if user.is_authenticated %}
+                {% if book.available %}
+                    <a class="button-primary" href="{% url 'store:cart_add' book.pk %}">Add to cart</a>
+                {% endif %}
+            {% else %}
+                {% if book.available %}
+                    <a class="button-primary" href="{% url 'store:login' %}?next={{ request.get_full_path }}">Add to cart</a>
+                {% endif %}
+            {% endif %}
+            <a class="button-secondary" href="{% url 'store:book_list' %}">Back to catalog</a>
+        </div>
+    </div>
+</article>
+{% endblock %}

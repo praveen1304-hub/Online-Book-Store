@@ -1,0 +1,32 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<div class="auth-ui">
+    <div class="form-card auth-panel">
+        <div class="auth-header">
+            <span class="eyebrow">Join the community</span>
+            <h1>Create your NovelCorner account</h1>
+            <p>Sign up in seconds to save favorites, checkout faster, and get personalized recommendations.</p>
+        </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="input-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <p class="field-note">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <p class="field-note field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <div class="form-actions">
+                <button class="button-primary" type="submit">Sign up</button>
+            </div>
+        </form>
+        <p class="form-note">Already have an account? <a href="{% url 'store:login' %}">Log in</a>.</p>
+    </div>
+</div>
+{% endblock %}

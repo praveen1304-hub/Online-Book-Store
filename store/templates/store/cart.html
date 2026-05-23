@@ -1,0 +1,56 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <span class="eyebrow">Shopping cart</span>
+        <h1>Your current order</h1>
+        <p>Review items, update quantities, and proceed to checkout with confidence.</p>
+    </div>
+</section>
+
+{% if cart_items %}
+    <div class="cart-summary panel-card">
+        <h2>Cart summary</h2>
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <div class="cart-product">
+                                <img src="{{ item.book.cover_image }}" alt="{{ item.book.title }} cover" />
+                                <div>
+                                    <strong>{{ item.book.title }}</strong>
+                                    <p>{{ item.book.author }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ item.book.price }}</td>
+                        <td>${{ item.subtotal }}</td>
+                        <td><a class="remove-link" href="{% url 'store:cart_remove' item.book.pk %}">Remove</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="cart-actions">
+            <p><strong>Subtotal:</strong> ${{ cart_total }}</p>
+            <div>
+                <a class="button-secondary" href="{% url 'store:book_list' %}">Continue Shopping</a>
+                <a class="button-primary" href="{% url 'store:checkout' %}">Checkout</a>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="status-message">Your cart is currently empty. Add books from the catalog to start shopping.</div>
+{% endif %}
+{% endblock %}

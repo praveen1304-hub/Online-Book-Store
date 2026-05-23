@@ -1,0 +1,59 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<section class="admin-dashboard">
+    <div class="section-header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage books and categories. Add new books admin or delete directly below.</p>
+    </div>
+
+    <div class="admin-summary">
+        <div class="summary-card">
+            <h3>Total books</h3>
+            <p>{{ total_books }}</p>
+            <a class="button-primary" href="/admin/store/book/add/">Add book (admin)</a>
+        </div>
+        <div class="summary-card">
+            <h3>Categories</h3>
+            <ul>
+                {% for cat in categories %}
+                    <li>{{ cat.name }} — {{ cat.book_count }} books</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="admin-books">
+        <div class="section-header">
+            <h2>Recent books</h2>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.category.name }}</td>
+                    <td>{{ book.stock }}</td>
+                    <td>
+                        <form method="post" action="{% url 'store:admin_delete_book' book.pk %}" style="display:inline">
+                            {% csrf_token %}
+                            <button class="button-secondary" type="submit" onclick="return confirm('Delete this book?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

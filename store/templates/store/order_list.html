@@ -1,0 +1,27 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <span class="eyebrow">Order history</span>
+        <h1>Your completed orders</h1>
+        <p>See past purchases and revisit order details from earlier shopping trips.</p>
+    </div>
+</section>
+
+{% if orders %}
+    <div class="order-list">
+        {% for order in orders %}
+            <article class="order-card">
+                <h3>Order #{{ order.pk }}</h3>
+                <p><strong>Placed:</strong> {{ order.created_at|date:'F j, Y' }}</p>
+                <p><strong>Customer:</strong> {{ order.first_name }} {{ order.last_name }}</p>
+                <p><strong>Items:</strong> {{ order.items.count }}</p>
+                <p><strong>Shipping:</strong> {{ order.city }}, {{ order.postal_code }}</p>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="status-message">No past orders found. Place your first order to see it here.</div>
+{% endif %}
+{% endblock %}

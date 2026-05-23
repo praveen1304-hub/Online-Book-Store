@@ -1,0 +1,29 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <span class="eyebrow">Purchase success</span>
+        <h1>Order complete</h1>
+        <p>Thank you for your purchase. Your order has been recorded and a confirmation email is on its way.</p>
+    </div>
+</section>
+
+<div class="order-card panel-card">
+    <h3>Order #{{ order.pk }}</h3>
+    <p><strong>Name:</strong> {{ order.first_name }} {{ order.last_name }}</p>
+    <p><strong>Email:</strong> {{ order.email }}</p>
+    <p><strong>Delivery address:</strong> {{ order.address }}, {{ order.city }}, {{ order.postal_code }}</p>
+    <p><strong>Placed:</strong> {{ order.created_at|date:'F j, Y, g:i a' }}</p>
+    <h4>Items</h4>
+    <ul>
+        {% for item in order.items.all %}
+            <li>{{ item.quantity }} × {{ item.book.title }} — ${{ item.price }}</li>
+        {% endfor %}
+    </ul>
+    <p class="form-note"><strong>Total:</strong> ${{ order.get_total }}</p>
+    <div class="cart-actions">
+        <a class="button-primary" href="{% url 'store:book_list' %}">Back to store</a>
+    </div>
+</div>
+{% endblock %}
